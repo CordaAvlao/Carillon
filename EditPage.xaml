@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AlarmTray.MAUI.Models"
+             xmlns:converters="clr-namespace:AlarmTray.MAUI.Converters"
+             x:Class="AlarmTray.MAUI.EditPage"
+             x:DataType="models:AlarmModel"
+             Shell.NavBarIsVisible="False"
+
+             SafeAreaEdges="Container"
+             BackgroundColor="{StaticResource AppBackground}">
+    <ContentPage.Resources>
+        <converters:InverseBoolConverter x:Key="Not" />
+        <converters:SelectedDayColorConverter x:Key="DayColor" />
+        <converters:EnumToStringConverter x:Key="EnumText" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="20,10" RowSpacing="10">
+        <Button x:Name="backButton" Text="← Modifier" Clicked="OnBackClicked" HorizontalOptions="Start" BackgroundColor="Transparent" TextColor="White" FontSize="20" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16" Padding="4,0">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                    <Button x:Name="alarmButton" Text="⏰ Alarme" Clicked="OnModeClicked" TextColor="White" />
+                    <Button x:Name="chimeButton" Grid.Column="1" Text="🕒 Carillon" Clicked="OnModeClicked" TextColor="White" />
+
+                </Grid>
+
+                <VerticalStackLayout IsVisible="{Binding IsHourlyMode, Converter={StaticResource Not}}" Spacing="6">
+                    <TimePicker Time="{Binding Time}" Format="HH:mm" FontSize="44" TextColor="White" HorizontalOptions="Center" />
+                    <Entry Text="{Binding Label}" Placeholder="Nom de l'alarme" TextColor="White" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding IsHourlyMode}" Spacing="6">
+                    <HorizontalStackLayout Spacing="14" HorizontalOptions="Center">
+                        <Label Text="De" TextColor="White" VerticalOptions="Center" />
+                        <Picker Title="Début" ItemsSource="{x:Static models:AlarmModel.HourLabels}" SelectedIndex="{Binding SelectedStartHour}" FontSize="30" TextColor="{StaticResource SuccessColor}" />
+                        <Label Text="à" TextColor="White" VerticalOptions="Center" />
+                        <Picker Title="Fin" ItemsSource="{x:Static models:AlarmModel.HourLabels}" SelectedIndex="{Binding SelectedEndHour}" FontSize="30" TextColor="{StaticResource WarningColor}" />
+                    </HorizontalStackLayout>
+                    <Label Text="Sonne à chaque heure pile, bornes incluses" FontSize="12" TextColor="{StaticResource TextColorSecondary}" HorizontalOptions="Center" />
+                    <Label Text="🌙 La fin tombe le lendemain : les jours cochés sont ceux du début" IsVisible="{Binding CrossesMidnight}" FontSize="12" TextColor="{StaticResource WarningColor}" />
+
+                </VerticalStackLayout>
+
+                <FlexLayout JustifyContent="SpaceBetween">
+                    <Button Text="L" CommandParameter="Monday" Clicked="OnDayClicked" BackgroundColor="{Binding IsMonday, Converter={StaticResource DayColor}}" WidthRequest="42" HeightRequest="42" CornerRadius="21" Padding="0" TextColor="White" />
+                    <Button Text="M" CommandParameter="Tuesday" Clicked="OnDayClicked" BackgroundColor="{Binding IsTuesday, Converter={StaticResource DayColor}}" WidthRequest="42" HeightRequest="42" CornerRadius="21" Padding="0" TextColor="White" />
+                    <Button Text="M" CommandParameter="Wednesday" Clicked="OnDayClicked" BackgroundColor="{Binding IsWednesday, Converter={StaticResource DayColor}}" WidthRequest="42" HeightRequest="42" CornerRadius="21" Padding="0" TextColor="White" />
+                    <Button Text="J" CommandParameter="Thursday" Clicked="OnDayClicked" BackgroundColor="{Binding IsThursday, Converter={StaticResource DayColor}}" WidthRequest="42" HeightRequest="42" CornerRadius="21" Padding="0" TextColor="White" />
+                    <Button Text="V" CommandParameter="Friday" Clicked="OnDayClicked" BackgroundColor="{Binding IsFriday, Converter={StaticResource DayColor}}" WidthRequest="42" HeightRequest="42" CornerRadius="21" Padding="0" TextColor="White" />
+                    <Button Text="S" CommandParameter="Saturday" Clicked="OnDayClicked" BackgroundColor="{Binding IsSaturday, Converter={StaticResource DayColor}}" WidthRequest="42" HeightRequest="42" CornerRadius="21" Padding="0" TextColor="White" />
+                    <Button Text="D" CommandParameter="Sunday" Clicked="OnDayClicked" BackgroundColor="{Binding IsSunday, Converter={StaticResource DayColor}}" WidthRequest="42" HeightRequest="42" CornerRadius="21" Padding="0" TextColor="White" />
+                </FlexLayout>
+
+                <Picker x:Name="soundPicker" Title="Son" SelectedItem="{Binding Sound, Converter={StaticResource EnumText}, Mode=TwoWay}" TextColor="White">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>StandardBeep</x:String>
+
+                            <x:String>CasioChime</x:String>
+                            <x:String>Siren</x:String>
+                            <x:String>DigitalAlarm</x:String>
+                            <x:String>Bell</x:String>
+                            <x:String>Echo</x:String>
+                            <x:String>DingDong</x:String>
+                            <x:String>Westminster</x:String>
+                            <x:String>Gong</x:String>
+                            <x:String>Cristal</x:String>
+                            <x:String>Goutte</x:String>
+                            <x:String>Coucou</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
+                <Label x:Name="customLabel" TextColor="White" />
+                <Button x:Name="clearButton" Text="✕ Revenir aux sons fournis" Clicked="OnClearSoundClicked" BackgroundColor="Transparent" TextColor="White" />
+                <Button x:Name="fileButton" Text="📁 Choisir un fichier" Clicked="OnPickSoundClicked" BackgroundColor="#444444" TextColor="White" />
+
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Label Text="Volume" TextColor="White" VerticalOptions="Center" />
+                    <Slider Grid.Column="1" Value="{Binding Volume}" ValueChanged="OnVolumeSliderChanged" Minimum="0" Maximum="1" />
+                    <Label Grid.Column="2" Text="{Binding Volume, StringFormat='{0:P0}'}" TextColor="White" VerticalOptions="Center" />
+                </Grid>
+
+                <Button Text="🔊 TESTER" Clicked="OnTestSoundClicked" BackgroundColor="#444444" TextColor="White" />
+
+                <Label x:Name="statusLabel" FontSize="12" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout Grid.Row="2" Spacing="4">
+            <Button Text="💾 ENREGISTRER" Clicked="OnSaveClicked" IsVisible="{Binding IsDirty}" BackgroundColor="{StaticResource SuccessColor}" TextColor="Black" FontAttributes="Bold" />
+            <Button x:Name="deleteButton" Text="Supprimer" Clicked="OnDeleteClicked" BackgroundColor="Transparent" TextColor="{StaticResource WarningColor}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

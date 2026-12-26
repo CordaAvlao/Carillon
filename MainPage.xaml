@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AlarmTray.MAUI.Models"
+             x:Class="AlarmTray.MAUI.MainPage"
+             Shell.NavBarIsVisible="False"
+             SafeAreaEdges="Container"
+             BackgroundColor="{StaticResource AppBackground}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16,10" RowSpacing="12">
+        <Grid ColumnDefinitions="*,Auto">
+            <Label Text="Carillon" FontSize="24" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
+            <Button Grid.Column="1" Text="⚙" FontSize="22" BackgroundColor="Transparent" TextColor="White" Clicked="OnSettingsClicked" SemanticProperties.Description="Paramètres" />
+        </Grid>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Alarms}">
+            <CollectionView.EmptyView>
+                <Label Text="Aucune alarme programmée" TextColor="{StaticResource TextColorSecondary}" HorizontalOptions="Center" VerticalOptions="Center" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:AlarmModel">
+                    <Border Margin="0,5" Padding="16,12" StrokeThickness="0" BackgroundColor="{StaticResource CardBackground}">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="15"/></Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCardTapped" />
+
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Headline}" FontSize="28" FontAttributes="Bold" TextColor="White" />
+                                <Label Text="{Binding Summary}" FontSize="13" TextColor="{StaticResource TextColorSecondary}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label FontSize="11" FontAttributes="Bold" HorizontalOptions="Center" Text="OFF" TextColor="{StaticResource TextColorSecondary}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsEnabled}" Value="True">
+                                            <Setter Property="Text" Value="ON" />
+                                            <Setter Property="TextColor" Value="{StaticResource SuccessColor}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Switch IsToggled="{Binding IsEnabled}" Toggled="OnEnabledToggled" />
+
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <VerticalStackLayout Grid.Row="2" Spacing="6">
+            <Label x:Name="statusLabel" FontSize="12" HorizontalOptions="Center" TextColor="{StaticResource TextColorSecondary}" />
+            <Button Text="➕ AJOUTER" Clicked="OnAddAlarmClicked" HeightRequest="55" FontSize="16" FontAttributes="Bold" BackgroundColor="{StaticResource Primary}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

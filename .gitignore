@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.log
+build_error.txt
+*.png
+!Resources/**/*.png
+*.keystore
+*.apk
+!screenshots/*.png
